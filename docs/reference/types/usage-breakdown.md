@@ -55,6 +55,7 @@ Every field is present in a response; empty ones are `null`.
     "webPages": 0,
     "webDownloads": 0,
     "imageDescriptions": 0,
+    "imageGenerations": 0,
     "webCredits": 0,
     "webBytes": 0
   },
@@ -85,6 +86,7 @@ Every field is present in a response; empty ones are `null`.
     "webPages": 0,
     "webDownloads": 0,
     "imageDescriptions": 0,
+    "imageGenerations": 0,
     "webCredits": 0,
     "webBytes": 0
   },

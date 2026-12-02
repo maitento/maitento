@@ -112,7 +112,10 @@ No model key is configured for provider 'DeepSeek'. Add one under Settings → M
 ```
 
 If every key for the provider was refused, the code is `[api:model-keys:all-failed]`. Check the key with the
-provider and replace it.
+provider and replace it. In an interaction run, if the last key tried was not refused but rate-limited, or the
+provider was overloaded, the code is `[api:model-keys:rate-limited]` instead: try the run again later. A spent quota
+or balance is still `all-failed`, because waiting won't clear it. An app's `ImageGenerate` reports `all-failed`
+whichever way its keys failed.
 
 Where your tenant allows it, a run can instead fall back to Maitento's own key, with `allowMaitentoFallback: true` in
 its start request, and the failure text above suggests that too. A tenant that forbids Maitento's keys never falls

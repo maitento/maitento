@@ -589,6 +589,7 @@ __all__ = [
     "WebHookRegistrationUpdateRequest",
     "WebHookType",
     "WebProxyTier",
+    "WebUsageCredentialKind",
     "WebUsageKind",
     "WebUsageRecord",
 ]
@@ -2394,6 +2395,22 @@ class WebProxyTier(_rt.WireEnum):
     """The provider's stealth mode, for the strongest anti-bot protection. The most expensive tier."""
 
 
+class WebUsageCredentialKind(_rt.WireEnum):
+    """Whose key served a model call recorded as web usage (`WebUsageRecord.CredentialKind`).
+
+    Serialized as the member name. A value this SDK version does not know is kept as a pseudo-member.
+    """
+
+    PLATFORM = "Platform"
+    """Maitento's own key."""
+
+    TENANT = "Tenant"
+    """One of the tenant's model keys."""
+
+    RUN = "Run"
+    """A key the run was started with, or one from the credential stack it runs on."""
+
+
 class WebUsageKind(_rt.WireEnum):
     """What one metered web call (`WebUsageRecord`) paid for.
 
@@ -2411,6 +2428,9 @@ class WebUsageKind(_rt.WireEnum):
 
     IMAGE_DESCRIPTION = "ImageDescription"
     """One downloaded image described by the image-describing model."""
+
+    IMAGE_GENERATION = "ImageGeneration"
+    """One call an app made to generate images (`ImageGenerate`), on whichever key served it. Recorded so the call shows in usage; never charged by Maitento."""
 
 
 class AddMessageResult(_rt.WireModel):
@@ -5508,6 +5528,9 @@ class CodePipelineAgent(_rt.WireModel):
     allow_web_tools: _t.Optional[bool] = _p.Field(default=None, alias="allowWebTools")
     """Whether this agent gets Maitento's web tools, overriding the pipeline's `allowWebTools`. Null: as the pipeline says."""
 
+    allow_agent_abort: _t.Optional[bool] = _p.Field(default=None, alias="allowAgentAbort")
+    """Whether this agent may end the run when the whole task cannot be done, overriding the pipeline's `allowAgentAbort`. Null: as the pipeline says. Give it to the agents that do the work (developers), not to ones that review or summarise it after it is pushed. Once the run has pushed work, no agent can end it."""
+
 
 class CodePipelineAgentInput(_rt.WireModel):
     """An AI coding agent in a code pipeline: the engine (coding tool) and model it runs on, its instructions, and the tools it may use.
@@ -5550,6 +5573,9 @@ class CodePipelineAgentInput(_rt.WireModel):
 
     allow_web_tools: _t.Optional[bool] = _p.Field(default=None, alias="allowWebTools")
     """Whether this agent gets Maitento's web tools, overriding the pipeline's `allowWebTools`. Null: as the pipeline says."""
+
+    allow_agent_abort: _t.Optional[bool] = _p.Field(default=None, alias="allowAgentAbort")
+    """Whether this agent may end the run when the whole task cannot be done, overriding the pipeline's `allowAgentAbort`. Null: as the pipeline says. Give it to the agents that do the work (developers), not to ones that review or summarise it after it is pushed. Once the run has pushed work, no agent can end it."""
 
 
 class CodePipelineAgentEnginePrompt(_rt.WireModel):
@@ -5806,6 +5832,9 @@ class CodePipelineCreateRequest(_rt.WireModel):
 
     allow_human_interaction: _t.Optional[bool] = _p.Field(default=None, alias="allowHumanInteraction")
     """Whether the agents may stop and ask a person a question. The run then waits in `HumanInteractionRequired` until it is answered."""
+
+    allow_agent_abort: _t.Optional[bool] = _p.Field(default=None, alias="allowAgentAbort")
+    """Whether an agent may end the run when it finds the work cannot be done. The run then ends in `Error` with `failureReason``AgentAborted` and the agent's reason in `failureDetails`. Only until the run first pushes work. Off by default; an agent's own `allowAgentAbort` overrides it."""
 
     allow_web_tools: _t.Optional[bool] = _p.Field(default=None, alias="allowWebTools")
     """Whether the pipeline's agents get Maitento's web search and fetch tools. Off by default."""
@@ -6087,10 +6116,10 @@ class CodePipelineHumanInteractionRequest(_rt.WireModel):
     """
 
     question: str
-    """The agent's question."""
+    """The agent's question. A file in the run's repositories is named by its path inside the repository (prefixed with the repository's name, from its URL, when the run works on several), never by where the run keeps it or the folder name it checked the repository out under."""
 
     context: _t.Optional[str] = None
-    """Background the agent gave to help answer the question."""
+    """Background the agent gave to help answer the question. Paths are written as in `question`."""
 
     date_requested: _rt.DotNetDateTime = _p.Field(alias="dateRequested")
     """When the agent asked, in UTC.
@@ -6118,7 +6147,7 @@ class CodePipelineHumanInteractionSuggestedAnswer(_rt.WireModel):
     """An answer an agent suggests for its own question."""
 
     answer: str
-    """The suggested answer."""
+    """The suggested answer. Paths are written as in the question: a file by its path inside the repository, never by where the run keeps it."""
 
     is_recommended: bool = _p.Field(alias="isRecommended")
     """Whether the agent recommends this answer."""
@@ -6399,7 +6428,7 @@ class CodePipelineProcess(_rt.WireModel):
     """Why the run failed. Null unless it did."""
 
     failure_reason: _t.Optional[str] = _p.Field(default=None, alias="failureReason")
-    """The kind of failure, when the run failed because of its coding tool or model provider: `"Auth"` (a key or sign-in was rejected), `"RateLimit"`, `"Quota"` (a usage limit is used up), `"Transient"` (a temporary provider error), `"Terminal"` (an error retrying won't fix), `"EndpointModelNotFound"` (no credential's endpoint serves the model) or `"Endpoint"` (an endpoint answered "not found"). Null when the run hasn't failed, or failed some other way (a git push, for example): check `status` to tell which."""
+    """The kind of failure, when Maitento can tell. When the run failed because of its coding tool or model provider: `"Auth"` (a key or sign-in was rejected), `"RateLimit"`, `"Quota"` (a usage limit is used up), `"Transient"` (a temporary provider error), `"Terminal"` (an error retrying won't fix), `"EndpointModelNotFound"` (no credential's endpoint serves the model) or `"Endpoint"` (an endpoint answered "not found"). `"AgentAborted"` when an agent ended the run because the work cannot be done (the pipeline's `allowAgentAbort`); its reason is in `failureDetails`. Null when the run hasn't failed, or failed some other way (a git push, for example): check `status` to tell which."""
 
     inputs: list[NameValuePair]
     """The values the run was started with, by input name."""
@@ -7396,7 +7425,7 @@ class CodePipelineProcessUpdatedSummary(_rt.WireModel):
     """The run's status."""
 
     failure_reason: _t.Optional[str] = _p.Field(default=None, alias="failureReason")
-    """What kind of failure it was, when Maitento could tell: `Auth`, `RateLimit`, `Quota`, `Transient`, `Terminal`, `EndpointModelNotFound` or `Endpoint`. Null means "not classified", not "did not fail": read `status` for that."""
+    """What kind of failure it was, when Maitento could tell: `Auth`, `RateLimit`, `Quota`, `Transient`, `Terminal`, `EndpointModelNotFound`, `Endpoint`, or `AgentAborted` (an agent ended the run because the work cannot be done). Null means "not classified", not "did not fail": read `status` for that."""
 
     failure_details: _t.Optional[str] = _p.Field(default=None, alias="failureDetails")
     """What went wrong, when the run failed."""
@@ -7941,6 +7970,9 @@ class CodePipelineUpdateRequest(_rt.WireModel):
     allow_human_interaction: _t.Optional[bool] = _p.Field(default=None, alias="allowHumanInteraction")
     """Whether the agents may stop and ask a person a question. The run then waits in `HumanInteractionRequired` until it is answered."""
 
+    allow_agent_abort: _t.Optional[bool] = _p.Field(default=None, alias="allowAgentAbort")
+    """Whether an agent may end the run when it finds the work cannot be done. The run then ends in `Error` with `failureReason``AgentAborted` and the agent's reason in `failureDetails`. Only until the run first pushes work. Off by default; an agent's own `allowAgentAbort` overrides it."""
+
     allow_web_tools: _t.Optional[bool] = _p.Field(default=None, alias="allowWebTools")
     """Whether the pipeline's agents get Maitento's web search and fetch tools. Off by default."""
 
@@ -8064,6 +8096,9 @@ class CodePipelineVersion(_rt.WireModel):
 
     allow_human_interaction: bool = _p.Field(alias="allowHumanInteraction")
     """Whether the agents may stop and ask a person a question. The run then waits in `HumanInteractionRequired` until it is answered. When false, the run never asks."""
+
+    allow_agent_abort: bool = _p.Field(alias="allowAgentAbort")
+    """Whether the pipeline's agents may end the run when they find the whole task cannot be done: it is impossible, contradicts itself, or needs access they do not have. The run then ends in `Error` with `failureReason``AgentAborted` and the agent's reason in `failureDetails`, instead of the agent faking the work. Off by default. An agent's own `allowAgentAbort` overrides it, which is how to give it to the agents that do the work and not to the ones that review it. Once the run has pushed work, no agent can end it: one that finds its part impossible says so in its result instead."""
 
     allow_web_tools: bool = _p.Field(alias="allowWebTools")
     """Whether the pipeline's agents get Maitento's web search and fetch tools. Off by default. An agent's `allowWebTools`, and a run's, override it. The coding tools' own web access is always off."""
@@ -15681,10 +15716,10 @@ class ProcessTokenPoint(_rt.WireModel):
     """
 
     input: int
-    """Fresh (non-cached) input tokens."""
+    """Fresh (non-cached) input tokens, the tool-use prompt tokens a code pipeline's coding tool records apart included."""
 
     output: int
-    """Output tokens."""
+    """Output tokens, with the thinking a code pipeline's coding tool recorded apart from them (the Gemini CLI)."""
 
     cache_read: int = _p.Field(alias="cacheRead")
     """Input tokens served from the provider's cache."""
@@ -15700,10 +15735,10 @@ class ProcessTokenTotals(_rt.WireModel):
     """A run's token usage, totalled into five kinds. Each total adds up the run's recorded token counts of the types named below."""
 
     input: int
-    """Fresh (non-cached) input tokens: type `input`."""
+    """Fresh (non-cached) input tokens: type `input`, less the cached part a code pipeline's coding tool counted inside it (see `CodeEngineTokenAccounting`), plus type `tool`: the tool-use prompt tokens the Gemini CLI and qwen-code record apart."""
 
     output: int
-    """Output tokens: type `output`."""
+    """Output tokens: type `output`, plus the thinking a code pipeline's coding tool recorded apart from it (the Gemini CLI; see `CodeEngineTokenAccounting`)."""
 
     cache_read: int = _p.Field(alias="cacheRead")
     """Input tokens served from the provider's cache: type `cache_read`."""
@@ -17817,7 +17852,7 @@ class UsageSeriesRequest(_rt.WireModel):
     """Which measure to chart, in what buckets, split how, and the usual usage filters."""
 
     metric: _t.Optional[str] = None
-    """The measure: `tokens` (default), `input`, `output`, `cacheRead`, `cacheWrite`, `reasoning`, `runtime`, `execution`, `runs`, `steps`, `stepRuntime`, `toolCalls`, `webSearches`, `webPages`, `webDownloads`, `imageDescriptions`, `webCredits` or `webBytes`."""
+    """The measure: `tokens` (default), `input`, `output`, `cacheRead`, `cacheWrite`, `reasoning`, `runtime`, `execution`, `runs`, `steps`, `stepRuntime`, `toolCalls`, `webSearches`, `webPages`, `webDownloads`, `imageDescriptions`, `imageGenerations`, `webCredits` or `webBytes`."""
 
     bucket: _t.Optional[str] = None
     """The bucket size: `hour`, `day` or `week`. Omitted: chosen from the range's length."""
@@ -17930,10 +17965,10 @@ class UsageTokenTotals(_rt.WireModel):
     """Tokens by type."""
 
     input: int
-    """Input tokens, as the provider reported them."""
+    """Fresh (non-cached) input tokens. A coding tool that reports its input including the cached part (the Codex CLI, which DeepSeek and GLM pipelines also run on, the Gemini CLI and qwen-code) has that part counted once, under `UsageTokenTotals.CacheRead`. The tool-use prompt tokens the Gemini CLI and qwen-code record apart count here too."""
 
     output: int
-    """Output tokens the model wrote, reasoning included."""
+    """Output tokens the model wrote, reasoning included. A coding tool that reports its thinking apart from its output (the Gemini CLI) has that thinking counted here."""
 
     cache_read: int = _p.Field(alias="cacheRead")
     """Input tokens read from the provider's prompt cache."""
@@ -17986,6 +18021,9 @@ class UsageTotals(_rt.WireModel):
 
     image_descriptions: int = _p.Field(alias="imageDescriptions")
     """Images agents' web tools had described."""
+
+    image_generations: int = _p.Field(alias="imageGenerations")
+    """Images apps generated, on whichever key served them."""
 
     web_credits: int = _p.Field(alias="webCredits")
     """The web provider's own usage units (never currency)."""
@@ -18481,7 +18519,7 @@ class WebHookRegistrationUpdateRequest(_rt.WireModel):
 
 
 class WebUsageRecord(_rt.WireModel):
-    """One metered call an agent's web tools made: a page of search results, a page read, a direct download, or an image description. Recorded once, when the call succeeds; failed attempts are not charged and are not recorded. These calls also count towards a run's usage."""
+    """One metered call an agent's web tools made — a page of search results, a page read, a direct download, or an image description — or one image generation an app made. Recorded once, when the call succeeds; failed attempts are not charged and are not recorded. These calls also count towards a run's usage."""
 
     kind: WebUsageKind
     """What the call was for."""
@@ -18490,7 +18528,7 @@ class WebUsageRecord(_rt.WireModel):
     """The kind of run whose agent made the call."""
 
     process_id: str = _p.Field(alias="processId")
-    """The run (an interaction or code pipeline run) whose agent made the call.
+    """The run (an interaction, code pipeline or app run) that made the call.
 
     Format: uuid.
     """
@@ -18514,7 +18552,7 @@ class WebUsageRecord(_rt.WireModel):
     """The web provider's own units (credits) charged for the call; 0 where it charges none."""
 
     bytes_: int = _p.Field(alias="bytes")
-    """Bytes received (downloads and pages), or the image's size (descriptions)."""
+    """Bytes received (downloads and pages), or the image's size (descriptions and generations)."""
 
     host: _t.Optional[str] = None
     """The host the call was about."""
@@ -18535,13 +18573,19 @@ class WebUsageRecord(_rt.WireModel):
     """
 
     model: _t.Optional[str] = None
-    """Image descriptions: the model that described the image."""
+    """Image descriptions and generations: the model that described or drew the image."""
 
     input_tokens: int = _p.Field(alias="inputTokens")
-    """Image descriptions: the input tokens the model used. 0 for other calls."""
+    """Image descriptions and generations: the input tokens the model used, when the provider reported them. 0 otherwise."""
 
     output_tokens: int = _p.Field(alias="outputTokens")
-    """Image descriptions: the output tokens the model used. 0 for other calls."""
+    """Image descriptions and generations: the output tokens the model used, when the provider reported them. 0 otherwise."""
+
+    image_count: _t.Optional[int] = _p.Field(default=None, alias="imageCount")
+    """Image generations: how many images the call produced. Null for other calls."""
+
+    credential_kind: _t.Optional[WebUsageCredentialKind] = _p.Field(default=None, alias="credentialKind")
+    """Image generations: whose key served the call — Maitento's own (`Platform`), one of the tenant's model keys (`Tenant`), or one the run was started with or runs on (`Run`). Null for other calls."""
 
     date: _rt.DotNetDateTime
     """When the call was made (UTC).

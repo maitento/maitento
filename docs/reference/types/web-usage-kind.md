@@ -21,6 +21,7 @@ What one metered web call (`WebUsageRecord`) paid for.
 | `"Page"` | One web page read through the scraping provider, on the tier that succeeded. |
 | `"Download"` | One file (or page) downloaded directly by Maitento, not through the provider. |
 | `"ImageDescription"` | One downloaded image described by the image-describing model. |
+| `"ImageGeneration"` | One call an app made to generate images (`ImageGenerate`), on whichever key served it. Recorded so the call shows in usage; never charged by Maitento. |
 
 New values can appear, so treat one you don't know as "something else", not as an error.
 

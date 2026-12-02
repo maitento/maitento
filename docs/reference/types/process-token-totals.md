@@ -19,8 +19,8 @@ Every field is present in a response; empty ones are `null`.
 
 | Field | Type | Description |
 |---|---|---|
-| `input` | `integer` | Fresh (non-cached) input tokens: type `input`. |
-| `output` | `integer` | Output tokens: type `output`. |
+| `input` | `integer` | Fresh (non-cached) input tokens: type `input`, less the cached part a code pipeline's coding tool counted inside it (see `CodeEngineTokenAccounting`), plus type `tool`: the tool-use prompt tokens the Gemini CLI and qwen-code record apart. |
+| `output` | `integer` | Output tokens: type `output`, plus the thinking a code pipeline's coding tool recorded apart from it (the Gemini CLI; see `CodeEngineTokenAccounting`). |
 | `cacheRead` | `integer` | Input tokens served from the provider's cache: type `cache_read`. |
 | `cacheWrite` | `integer` | Input tokens written to the provider's cache: types `cache_creation`, `cache_creation_5m` and `cache_creation_1h`. |
 | `reasoning` | `integer` | Reasoning tokens: type `reasoning` (part of output, on providers that report it). |

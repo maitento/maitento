@@ -94,7 +94,7 @@ mt usage-series [options]
 
 | Option | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `--metric, -m <value>` | text |  |  | What to measure: tokens, input, output, cacheRead, cacheWrite, reasoning, runtime, execution, runs, steps, stepRuntime, toolCalls, webSearches, webPages, webDownloads, webCredits, webBytes or imageDescriptions (default: tokens) |
+| `--metric, -m <value>` | text |  |  | What to measure: tokens, input, output, cacheRead, cacheWrite, reasoning, runtime, execution, runs, steps, stepRuntime, toolCalls, webSearches, webPages, webDownloads, webCredits, webBytes, imageDescriptions or imageGenerations (default: tokens) |
 | `--bucket, -b <value>` | text |  |  | Bucket size: hour, day or week (default: hour up to 2 days, day up to 90 days, else week) |
 | `--group-by, -g <value>` | text |  |  | Split by: namespace, type, definition, version, agent, provider, model, engine, credentialKind, tier, outcome, startedBy, trigger, root, or tokenType (with `--metric` tokens) |
 | `--top <number>` | whole number |  |  | With `--group-by`, how many of the largest groups to show before 'other', 1-10 (default: 5) |

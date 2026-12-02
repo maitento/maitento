@@ -63,6 +63,7 @@ Every field is present in a response; empty ones are `null`.
       "reviewGateMediumMax": 0,
       "includeEnvironmentInfo": false,
       "allowHumanInteraction": false,
+      "allowAgentAbort": false,
       "allowWebTools": false,
       "onErrorHook": "...",
       "version": 0,

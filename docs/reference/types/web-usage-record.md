@@ -1,6 +1,6 @@
 ---
 title: "WebUsageRecord"
-description: "One metered call an agent's web tools made: a page of search results, a page read, a direct download, or an image description."
+description: "One metered call an agent's web tools made — a page of search results, a page read, a direct download, or an image description — or one image generation an app made."
 sidebar:
   hidden: true
 ---
@@ -9,7 +9,7 @@ sidebar:
 
 # WebUsageRecord
 
-One metered call an agent's web tools made: a page of search results, a page read, a direct download, or an image description. Recorded once, when the call succeeds; failed attempts are not charged and are not recorded. These calls also count towards a run's usage.
+One metered call an agent's web tools made — a page of search results, a page read, a direct download, or an image description — or one image generation an app made. Recorded once, when the call succeeds; failed attempts are not charged and are not recorded. These calls also count towards a run's usage.
 
 **Kind:** an object, used in responses.
 
@@ -21,21 +21,23 @@ Every field is present in a response; empty ones are `null`.
 |---|---|---|
 | `kind` | [`WebUsageKind`](web-usage-kind.md) | What the call was for. |
 | `processType` | [`ProcessType`](process-type.md) | The kind of run whose agent made the call. |
-| `processId` | `uuid` | The run (an interaction or code pipeline run) whose agent made the call. |
+| `processId` | `uuid` | The run (an interaction, code pipeline or app run) that made the call. |
 | `agentName` | `string \| null` | The participant (interaction) or pipeline agent that made the call. |
 | `agentId` | `uuid \| null` | The agent definition that made the call, when the caller is an interaction agent. |
 | `provider` | `string` | Who served it: `WebScrapingAi`, `Direct`, or the image model's provider. |
 | `tier` | [`WebProxyTier`](web-proxy-tier.md)`\| null` | Pages: the proxy tier that succeeded. |
 | `credits` | `integer` | The web provider's own units (credits) charged for the call; 0 where it charges none. |
-| `bytes` | `integer` | Bytes received (downloads and pages), or the image's size (descriptions). |
+| `bytes` | `integer` | Bytes received (downloads and pages), or the image's size (descriptions and generations). |
 | `host` | `string \| null` | The host the call was about. |
 | `target` | `string \| null` | What was asked, for the run's audit trail: a page's or file's URL without its query and fragment (they can carry secrets), or a search's query (at most 200 characters). |
 | `page` | `integer \| null` | Searches: the results page that was read. |
 | `durationMs` | `integer` | How long the call took, in milliseconds. |
 | `fileId` | `uuid \| null` | The file the call produced, in the run's web-download partition. |
-| `model` | `string \| null` | Image descriptions: the model that described the image. |
-| `inputTokens` | `integer` | Image descriptions: the input tokens the model used. 0 for other calls. |
-| `outputTokens` | `integer` | Image descriptions: the output tokens the model used. 0 for other calls. |
+| `model` | `string \| null` | Image descriptions and generations: the model that described or drew the image. |
+| `inputTokens` | `integer` | Image descriptions and generations: the input tokens the model used, when the provider reported them. 0 otherwise. |
+| `outputTokens` | `integer` | Image descriptions and generations: the output tokens the model used, when the provider reported them. 0 otherwise. |
+| `imageCount` | `integer \| null` | Image generations: how many images the call produced. Null for other calls. |
+| `credentialKind` | [`WebUsageCredentialKind`](web-usage-credential-kind.md)`\| null` | Image generations: whose key served the call — Maitento's own (`Platform`), one of the tenant's model keys (`Tenant`), or one the run was started with or runs on (`Run`). Null for other calls. |
 | `date` | `datetime` | When the call was made (UTC). |
 | `expireAt` | `datetime` | When the record is removed (UTC). |
 | `tenantId` | `uuid` | The id of the tenant it belongs to. |
@@ -64,6 +66,8 @@ Every field is present in a response; empty ones are `null`.
   "model": "...",
   "inputTokens": 0,
   "outputTokens": 0,
+  "imageCount": 0,
+  "credentialKind": "Platform",
   "date": "2026-10-26T12:00:00.0000000Z",
   "expireAt": "2026-10-26T12:00:00.0000000Z",
   "tenantId": "3f2b8c1e-5d4a-4e6b-9c7d-2a1b0c9d8e7f",

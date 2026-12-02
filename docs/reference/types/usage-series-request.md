@@ -17,7 +17,7 @@ Which measure to chart, in what buckets, split how, and the usual usage filters.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `metric` | `string \| null` |  | The measure: `tokens` (default), `input`, `output`, `cacheRead`, `cacheWrite`, `reasoning`, `runtime`, `execution`, `runs`, `steps`, `stepRuntime`, `toolCalls`, `webSearches`, `webPages`, `webDownloads`, `imageDescriptions`, `webCredits` or `webBytes`. |
+| `metric` | `string \| null` |  | The measure: `tokens` (default), `input`, `output`, `cacheRead`, `cacheWrite`, `reasoning`, `runtime`, `execution`, `runs`, `steps`, `stepRuntime`, `toolCalls`, `webSearches`, `webPages`, `webDownloads`, `imageDescriptions`, `imageGenerations`, `webCredits` or `webBytes`. |
 | `bucket` | `string \| null` |  | The bucket size: `hour`, `day` or `week`. Omitted: chosen from the range's length. |
 | `groupBy` | `string \| null` |  | A dimension to split the series by (any `groupBy` a breakdown takes), or `tokenType` with `metric=tokens`. Omitted: one total series. |
 | `top` | `integer \| null` |  | How many of the largest groups get a series of their own: 1 to 10 (clamped), default 5. The rest form one "other" series. |

@@ -4035,7 +4035,7 @@ export interface WebHookRegistration extends Omit<W.WebHookRegistration, "dateCr
   dateUpdated: Date;
 }
 
-/** One metered call an agent's web tools made: a page of search results, a page read, a direct download, or an image description. Recorded once, when the call succeeds; failed attempts are not charged and are not recorded. These calls also count towards a run's usage. */
+/** One metered call an agent's web tools made — a page of search results, a page read, a direct download, or an image description — or one image generation an app made. Recorded once, when the call succeeds; failed attempts are not charged and are not recorded. These calls also count towards a run's usage. */
 export interface WebUsageRecord extends Omit<W.WebUsageRecord, "date" | "expireAt" | "dateCreated" | "dateUpdated"> {
   /**
    * When the call was made (UTC).

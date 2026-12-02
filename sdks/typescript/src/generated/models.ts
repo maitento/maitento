@@ -94,6 +94,7 @@ import type {
   WebFetchRoute,
   WebHookType,
   WebProxyTier,
+  WebUsageCredentialKind,
   WebUsageKind,
 } from "./enums.js";
 
@@ -2745,6 +2746,8 @@ export interface CodePipelineAgent {
   externalOperationsOpenApi: OpenApiExternalOperationBinding[] | null;
   /** Whether this agent gets Maitento's web tools, overriding the pipeline's `allowWebTools`. Null: as the pipeline says. */
   allowWebTools: boolean | null;
+  /** Whether this agent may end the run when the whole task cannot be done, overriding the pipeline's `allowAgentAbort`. Null: as the pipeline says. Give it to the agents that do the work (developers), not to ones that review or summarise it after it is pushed. Once the run has pushed work, no agent can end it. */
+  allowAgentAbort: boolean | null;
 }
 
 /**
@@ -2779,6 +2782,8 @@ export interface CodePipelineAgentInput {
   externalOperationsOpenApi?: OpenApiExternalOperationBindingInput[] | null;
   /** Whether this agent gets Maitento's web tools, overriding the pipeline's `allowWebTools`. Null: as the pipeline says. */
   allowWebTools?: boolean | null;
+  /** Whether this agent may end the run when the whole task cannot be done, overriding the pipeline's `allowAgentAbort`. Null: as the pipeline says. Give it to the agents that do the work (developers), not to ones that review or summarise it after it is pushed. Once the run has pushed work, no agent can end it. */
+  allowAgentAbort?: boolean | null;
 }
 
 /** Extra system prompts for an agent that apply only when it runs on one engine, so its instructions can be tuned to each coding tool. */
@@ -2989,6 +2994,8 @@ export interface CodePipelineCreateRequest {
   includeEnvironmentInfo?: boolean;
   /** Whether the agents may stop and ask a person a question. The run then waits in `HumanInteractionRequired` until it is answered. */
   allowHumanInteraction?: boolean;
+  /** Whether an agent may end the run when it finds the work cannot be done. The run then ends in `Error` with `failureReason``AgentAborted` and the agent's reason in `failureDetails`. Only until the run first pushes work. Off by default; an agent's own `allowAgentAbort` overrides it. */
+  allowAgentAbort?: boolean;
   /** Whether the pipeline's agents get Maitento's web search and fetch tools. Off by default. */
   allowWebTools?: boolean;
   /** The name of a hook to run when the run hits an infrastructure error, such as a failed clone or push. */
@@ -3210,9 +3217,9 @@ export interface CodePipelineHumanInteractionRequest {
    * Format: uuid.
    */
   id: string;
-  /** The agent's question. */
+  /** The agent's question. A file in the run's repositories is named by its path inside the repository (prefixed with the repository's name, from its URL, when the run works on several), never by where the run keeps it or the folder name it checked the repository out under. */
   question: string;
-  /** Background the agent gave to help answer the question. */
+  /** Background the agent gave to help answer the question. Paths are written as in `question`. */
   context: string | null;
   /**
    * When the agent asked, in UTC.
@@ -3236,7 +3243,7 @@ export interface CodePipelineHumanInteractionRequest {
 
 /** An answer an agent suggests for its own question. */
 export interface CodePipelineHumanInteractionSuggestedAnswer {
-  /** The suggested answer. */
+  /** The suggested answer. Paths are written as in the question: a file by its path inside the repository, never by where the run keeps it. */
   answer: string;
   /** Whether the agent recommends this answer. */
   isRecommended: boolean;
@@ -3472,7 +3479,7 @@ export interface CodePipelineProcess {
   status: CodePipelineProcessStatus;
   /** Why the run failed. Null unless it did. */
   failureDetails: string | null;
-  /** The kind of failure, when the run failed because of its coding tool or model provider: `"Auth"` (a key or sign-in was rejected), `"RateLimit"`, `"Quota"` (a usage limit is used up), `"Transient"` (a temporary provider error), `"Terminal"` (an error retrying won't fix), `"EndpointModelNotFound"` (no credential's endpoint serves the model) or `"Endpoint"` (an endpoint answered "not found"). Null when the run hasn't failed, or failed some other way (a git push, for example): check `status` to tell which. */
+  /** The kind of failure, when Maitento can tell. When the run failed because of its coding tool or model provider: `"Auth"` (a key or sign-in was rejected), `"RateLimit"`, `"Quota"` (a usage limit is used up), `"Transient"` (a temporary provider error), `"Terminal"` (an error retrying won't fix), `"EndpointModelNotFound"` (no credential's endpoint serves the model) or `"Endpoint"` (an endpoint answered "not found"). `"AgentAborted"` when an agent ended the run because the work cannot be done (the pipeline's `allowAgentAbort`); its reason is in `failureDetails`. Null when the run hasn't failed, or failed some other way (a git push, for example): check `status` to tell which. */
   failureReason: string | null;
   /** The values the run was started with, by input name. */
   inputs: NameValuePair[];
@@ -4385,7 +4392,7 @@ export interface CodePipelineProcessUpdatedSummary {
   tenantId: string;
   /** The run's status. */
   status: CodePipelineProcessStatus;
-  /** What kind of failure it was, when Maitento could tell: `Auth`, `RateLimit`, `Quota`, `Transient`, `Terminal`, `EndpointModelNotFound` or `Endpoint`. Null means "not classified", not "did not fail": read `status` for that. */
+  /** What kind of failure it was, when Maitento could tell: `Auth`, `RateLimit`, `Quota`, `Transient`, `Terminal`, `EndpointModelNotFound`, `Endpoint`, or `AgentAborted` (an agent ended the run because the work cannot be done). Null means "not classified", not "did not fail": read `status` for that. */
   failureReason: string | null;
   /** What went wrong, when the run failed. */
   failureDetails: string | null;
@@ -4833,6 +4840,8 @@ export interface CodePipelineUpdateRequest {
   includeEnvironmentInfo?: boolean;
   /** Whether the agents may stop and ask a person a question. The run then waits in `HumanInteractionRequired` until it is answered. */
   allowHumanInteraction?: boolean;
+  /** Whether an agent may end the run when it finds the work cannot be done. The run then ends in `Error` with `failureReason``AgentAborted` and the agent's reason in `failureDetails`. Only until the run first pushes work. Off by default; an agent's own `allowAgentAbort` overrides it. */
+  allowAgentAbort?: boolean;
   /** Whether the pipeline's agents get Maitento's web search and fetch tools. Off by default. */
   allowWebTools?: boolean;
   /** The name of a hook to run when the run hits an infrastructure error, such as a failed clone or push. */
@@ -4927,6 +4936,8 @@ export interface CodePipelineVersion {
   includeEnvironmentInfo: boolean;
   /** Whether the agents may stop and ask a person a question. The run then waits in `HumanInteractionRequired` until it is answered. When false, the run never asks. */
   allowHumanInteraction: boolean;
+  /** Whether the pipeline's agents may end the run when they find the whole task cannot be done: it is impossible, contradicts itself, or needs access they do not have. The run then ends in `Error` with `failureReason``AgentAborted` and the agent's reason in `failureDetails`, instead of the agent faking the work. Off by default. An agent's own `allowAgentAbort` overrides it, which is how to give it to the agents that do the work and not to the ones that review it. Once the run has pushed work, no agent can end it: one that finds its part impossible says so in its result instead. */
+  allowAgentAbort: boolean;
   /** Whether the pipeline's agents get Maitento's web search and fetch tools. Off by default. An agent's `allowWebTools`, and a run's, override it. The coding tools' own web access is always off. */
   allowWebTools: boolean;
   /** The name of a hook to run when the run hits an infrastructure error, such as a failed clone or push. It receives the event type, the error and the attempt number, and returns JSON with a `decision`: `"retry"`, `"skip"`, or `"fail"` with a `reason`. */
@@ -11526,9 +11537,9 @@ export interface ProcessTokenPoint {
    * Format: ISO-8601 date-time, up to 7 fractional digits.
    */
   hourStart: string;
-  /** Fresh (non-cached) input tokens. */
+  /** Fresh (non-cached) input tokens, the tool-use prompt tokens a code pipeline's coding tool records apart included. */
   input: number;
-  /** Output tokens. */
+  /** Output tokens, with the thinking a code pipeline's coding tool recorded apart from them (the Gemini CLI). */
   output: number;
   /** Input tokens served from the provider's cache. */
   cacheRead: number;
@@ -11540,9 +11551,9 @@ export interface ProcessTokenPoint {
 
 /** A run's token usage, totalled into five kinds. Each total adds up the run's recorded token counts of the types named below. */
 export interface ProcessTokenTotals {
-  /** Fresh (non-cached) input tokens: type `input`. */
+  /** Fresh (non-cached) input tokens: type `input`, less the cached part a code pipeline's coding tool counted inside it (see `CodeEngineTokenAccounting`), plus type `tool`: the tool-use prompt tokens the Gemini CLI and qwen-code record apart. */
   input: number;
-  /** Output tokens: type `output`. */
+  /** Output tokens: type `output`, plus the thinking a code pipeline's coding tool recorded apart from it (the Gemini CLI; see `CodeEngineTokenAccounting`). */
   output: number;
   /** Input tokens served from the provider's cache: type `cache_read`. */
   cacheRead: number;
@@ -13341,7 +13352,7 @@ export interface UsageSeriesLine {
 
 /** Which measure to chart, in what buckets, split how, and the usual usage filters. */
 export interface UsageSeriesRequest {
-  /** The measure: `tokens` (default), `input`, `output`, `cacheRead`, `cacheWrite`, `reasoning`, `runtime`, `execution`, `runs`, `steps`, `stepRuntime`, `toolCalls`, `webSearches`, `webPages`, `webDownloads`, `imageDescriptions`, `webCredits` or `webBytes`. */
+  /** The measure: `tokens` (default), `input`, `output`, `cacheRead`, `cacheWrite`, `reasoning`, `runtime`, `execution`, `runs`, `steps`, `stepRuntime`, `toolCalls`, `webSearches`, `webPages`, `webDownloads`, `imageDescriptions`, `imageGenerations`, `webCredits` or `webBytes`. */
   metric?: string | null;
   /** The bucket size: `hour`, `day` or `week`. Omitted: chosen from the range's length. */
   bucket?: string | null;
@@ -13429,9 +13440,9 @@ export interface UsageSummary {
 
 /** Tokens by type. */
 export interface UsageTokenTotals {
-  /** Input tokens, as the provider reported them. */
+  /** Fresh (non-cached) input tokens. A coding tool that reports its input including the cached part (the Codex CLI, which DeepSeek and GLM pipelines also run on, the Gemini CLI and qwen-code) has that part counted once, under `UsageTokenTotals.CacheRead`. The tool-use prompt tokens the Gemini CLI and qwen-code record apart count here too. */
   input: number;
-  /** Output tokens the model wrote, reasoning included. */
+  /** Output tokens the model wrote, reasoning included. A coding tool that reports its thinking apart from its output (the Gemini CLI) has that thinking counted here. */
   output: number;
   /** Input tokens read from the provider's prompt cache. */
   cacheRead: number;
@@ -13471,6 +13482,8 @@ export interface UsageTotals {
   webDownloads: number;
   /** Images agents' web tools had described. */
   imageDescriptions: number;
+  /** Images apps generated, on whichever key served them. */
+  imageGenerations: number;
   /** The web provider's own usage units (never currency). */
   webCredits: number;
   /** Bytes agents' web tools fetched. */
@@ -13927,14 +13940,14 @@ export interface WebHookRegistrationUpdateRequest {
   signedOnly?: boolean | null;
 }
 
-/** One metered call an agent's web tools made: a page of search results, a page read, a direct download, or an image description. Recorded once, when the call succeeds; failed attempts are not charged and are not recorded. These calls also count towards a run's usage. */
+/** One metered call an agent's web tools made — a page of search results, a page read, a direct download, or an image description — or one image generation an app made. Recorded once, when the call succeeds; failed attempts are not charged and are not recorded. These calls also count towards a run's usage. */
 export interface WebUsageRecord {
   /** What the call was for. */
   kind: WebUsageKind;
   /** The kind of run whose agent made the call. */
   processType: ProcessType;
   /**
-   * The run (an interaction or code pipeline run) whose agent made the call.
+   * The run (an interaction, code pipeline or app run) that made the call.
    *
    * Format: uuid.
    */
@@ -13953,7 +13966,7 @@ export interface WebUsageRecord {
   tier: WebProxyTier | null;
   /** The web provider's own units (credits) charged for the call; 0 where it charges none. */
   credits: number;
-  /** Bytes received (downloads and pages), or the image's size (descriptions). */
+  /** Bytes received (downloads and pages), or the image's size (descriptions and generations). */
   bytes: number;
   /** The host the call was about. */
   host: string | null;
@@ -13969,12 +13982,16 @@ export interface WebUsageRecord {
    * Format: uuid.
    */
   fileId: string | null;
-  /** Image descriptions: the model that described the image. */
+  /** Image descriptions and generations: the model that described or drew the image. */
   model: string | null;
-  /** Image descriptions: the input tokens the model used. 0 for other calls. */
+  /** Image descriptions and generations: the input tokens the model used, when the provider reported them. 0 otherwise. */
   inputTokens: number;
-  /** Image descriptions: the output tokens the model used. 0 for other calls. */
+  /** Image descriptions and generations: the output tokens the model used, when the provider reported them. 0 otherwise. */
   outputTokens: number;
+  /** Image generations: how many images the call produced. Null for other calls. */
+  imageCount: number | null;
+  /** Image generations: whose key served the call — Maitento's own (`Platform`), one of the tenant's model keys (`Tenant`), or one the run was started with or runs on (`Run`). Null for other calls. */
+  credentialKind: WebUsageCredentialKind | null;
   /**
    * When the call was made (UTC).
    *

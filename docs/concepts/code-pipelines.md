@@ -198,10 +198,35 @@ See it in [tutorial 22](../tutorials/22-code-pipelines.md#4-check-the-work-a-tes
 [break it on purpose](../tutorials/22-code-pipelines.md#6-break-it-on-purpose-a-change-that-breaks-a-test) to watch
 the loop.
 
+## When the work can't be done
+
+Some requests can't be done: the library they name doesn't exist, two requirements contradict each other, or the
+work needs access the agents don't have. Left to itself, a coding agent may then fake the work. Set
+`"allowAgentAbort": true` on the agents that do the work and one that finds the whole task impossible ends the run
+instead, with its reason:
+
+- the run ends `Error`, with `failureReason` `AgentAborted` and the agent's reason in `failureDetails`, written for
+  the person who reads it;
+- only a run that hasn't pushed anything can be ended this way. Once a step has pushed work, the steps that start
+  after it aren't told how, and an agent that tries anyway is refused and puts the problem in its result instead, so
+  the work already on the branch still gets its result;
+- the agent's own step pushes nothing, no hook runs and nothing is retried. Steps running beside it in the same
+  phase are stopped, and a question another step asked is withdrawn. One of those steps can still finish and push its
+  own work in the moment between the agent asking and the run stopping; that work stays on the work branch;
+- the agents are told to use it only when the whole task can't be done, never because it is hard, and never for one
+  missing piece they can stand in for. When the pipeline also sets `allowHumanInteraction`, a decision they can't
+  make is a question for you, not a reason to stop.
+
+It is off by default, like asking a person. Set it on an agent (or on the pipeline, as the default for every agent):
+give it to the agents that write the code, not to ones that review or summarise it. See
+[Let an agent end a run it can't do](../guides/agent-ends-a-run.md) for how to turn it on and handle the result.
+
 ## Good to know
 
 - **Use a token that can only reach the repositories you list.** GitHub fine-grained tokens and GitLab project tokens
   work well.
-- **Steps can ask you something.** The run waits in `HumanInteractionRequired` until you `answer` it.
+- **Steps can ask you something.** The run waits in `HumanInteractionRequired` until you `answer` it. Questions are
+  written for the person answering: a file is named by its path inside the repository, with the repository's name
+  first when the run works on several, never by where the run keeps it or the folder it checked it out to.
 - **Coding agents can use your [tools](tools.md)**, and the [web tools](web-tools.md) when the pipeline sets
   `allowWebTools`.

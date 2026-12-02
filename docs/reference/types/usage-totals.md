@@ -30,6 +30,7 @@ Every field is present in a response; empty ones are `null`.
 | `webPages` | `integer` | Web pages agents' web tools read. |
 | `webDownloads` | `integer` | Files agents' web tools downloaded. |
 | `imageDescriptions` | `integer` | Images agents' web tools had described. |
+| `imageGenerations` | `integer` | Images apps generated, on whichever key served them. |
 | `webCredits` | `integer` | The web provider's own usage units (never currency). |
 | `webBytes` | `integer` | Bytes agents' web tools fetched. |
 
@@ -55,6 +56,7 @@ Every field is present in a response; empty ones are `null`.
   "webPages": 0,
   "webDownloads": 0,
   "imageDescriptions": 0,
+  "imageGenerations": 0,
   "webCredits": 0,
   "webBytes": 0
 }

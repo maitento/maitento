@@ -22,7 +22,7 @@ Every field is present in a response; empty ones are `null`.
 | `pipeline` | [`VersionReference`](version-reference.md) | The code pipeline and the version of it the run uses. |
 | `status` | [`CodePipelineProcessStatus`](code-pipeline-process-status.md) | Where the run is. |
 | `failureDetails` | `string \| null` | Why the run failed. Null unless it did. |
-| `failureReason` | `string \| null` | The kind of failure, when the run failed because of its coding tool or model provider: `"Auth"` (a key or sign-in was rejected), `"RateLimit"`, `"Quota"` (a usage limit is used up), `"Transient"` (a temporary provider error), `"Terminal"` (an error retrying won't fix), `"EndpointModelNotFound"` (no credential's endpoint serves the model) or `"Endpoint"` (an endpoint answered "not found"). Null when the run hasn't failed, or failed some other way (a git push, for example): check `status` to tell which. |
+| `failureReason` | `string \| null` | The kind of failure, when Maitento can tell. When the run failed because of its coding tool or model provider: `"Auth"` (a key or sign-in was rejected), `"RateLimit"`, `"Quota"` (a usage limit is used up), `"Transient"` (a temporary provider error), `"Terminal"` (an error retrying won't fix), `"EndpointModelNotFound"` (no credential's endpoint serves the model) or `"Endpoint"` (an endpoint answered "not found"). `"AgentAborted"` when an agent ended the run because the work cannot be done (the pipeline's `allowAgentAbort`); its reason is in `failureDetails`. Null when the run hasn't failed, or failed some other way (a git push, for example): check `status` to tell which. |
 | `inputs` | [`NameValuePair`](name-value-pair.md)`[]` | The values the run was started with, by input name. |
 | `agentOverrides` | [`CodePipelineProcessAgentOverride`](code-pipeline-process-agent-override.md)`[] \| null` | The engines and models the run uses in place of its agents' defaults. |
 | `additionalAgents` | [`CodePipelineAgent`](code-pipeline-agent.md)`[] \| null` | Agents added for this run only, alongside the pipeline's own. A restart keeps them. |
@@ -128,7 +128,8 @@ Every field is present in a response; empty ones are `null`.
       "systemPromptMode": "Additional",
       "externalOperationsMcp": [],
       "externalOperationsOpenApi": [],
-      "allowWebTools": false
+      "allowWebTools": false,
+      "allowAgentAbort": false
     }
   ],
   "reviewPanel": {

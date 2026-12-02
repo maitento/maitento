@@ -19,7 +19,7 @@ Every field is present in a response; empty ones are `null`.
 
 | Field | Type | Description |
 |---|---|---|
-| `answer` | `string` | The suggested answer. |
+| `answer` | `string` | The suggested answer. Paths are written as in the question: a file by its path inside the repository, never by where the run keeps it. |
 | `isRecommended` | `boolean` | Whether the agent recommends this answer. |
 
 ## Example

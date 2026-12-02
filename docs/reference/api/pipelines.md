@@ -138,6 +138,7 @@ Updates a pipeline (always a new version).
 | `hookDurationLimit` | `timespan \| null` |  | The longest one hook may run. Null: 30 seconds. |
 | `includeEnvironmentInfo` | `boolean` |  | Not used by code pipeline runs. |
 | `allowHumanInteraction` | `boolean` |  | Whether the agents may stop and ask a person a question. The run then waits in `HumanInteractionRequired` until it is answered. |
+| `allowAgentAbort` | `boolean` |  | Whether an agent may end the run when it finds the work cannot be done. The run then ends in `Error` with `failureReason``AgentAborted` and the agent's reason in `failureDetails`. Only until the run first pushes work. Off by default; an agent's own `allowAgentAbort` overrides it. |
 | `allowWebTools` | `boolean` |  | Whether the pipeline's agents get Maitento's web search and fetch tools. Off by default. |
 | `onErrorHook` | `string \| null` |  | The name of a hook to run when the run hits an infrastructure error, such as a failed clone or push. |
 | `maxFixIterations` | `integer \| null` |  | The most review-and-fix rounds a hook's fix loop may run. Null: 3. Capped at 5. |
@@ -299,6 +300,7 @@ Creates a pipeline in the namespace.
 | `hookDurationLimit` | `timespan \| null` |  | The longest one hook may run. Null: 30 seconds. |
 | `includeEnvironmentInfo` | `boolean` |  | Not used by code pipeline runs. |
 | `allowHumanInteraction` | `boolean` |  | Whether the agents may stop and ask a person a question. The run then waits in `HumanInteractionRequired` until it is answered. |
+| `allowAgentAbort` | `boolean` |  | Whether an agent may end the run when it finds the work cannot be done. The run then ends in `Error` with `failureReason``AgentAborted` and the agent's reason in `failureDetails`. Only until the run first pushes work. Off by default; an agent's own `allowAgentAbort` overrides it. |
 | `allowWebTools` | `boolean` |  | Whether the pipeline's agents get Maitento's web search and fetch tools. Off by default. |
 | `onErrorHook` | `string \| null` |  | The name of a hook to run when the run hits an infrastructure error, such as a failed clone or push. |
 | `maxFixIterations` | `integer \| null` |  | The most review-and-fix rounds a hook's fix loop may run. Null: 3. Capped at 5. |

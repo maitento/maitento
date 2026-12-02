@@ -73,7 +73,8 @@ Starts a run of a code pipeline: its inputs, the repositories to work on, and an
       "systemPromptMode": "Additional",
       "externalOperationsMcp": [],
       "externalOperationsOpenApi": [],
-      "allowWebTools": false
+      "allowWebTools": false,
+      "allowAgentAbort": false
     }
   ],
   "reviewPanel": {
@@ -192,7 +193,8 @@ Every field is present in a response; empty ones are `null`.
       "systemPromptMode": "Additional",
       "externalOperationsMcp": [],
       "externalOperationsOpenApi": [],
-      "allowWebTools": false
+      "allowWebTools": false,
+      "allowAgentAbort": false
     }
   ],
   "reviewPanel": {

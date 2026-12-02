@@ -47,6 +47,7 @@ Every field is present in a response; empty ones are `null`.
 | `reviewGateMediumMax` | `integer \| null` | In a review-and-fix loop, the most medium-severity findings the reviewers may report before another fix round runs. Null: 10. |
 | `includeEnvironmentInfo` | `boolean` | Not used by code pipeline runs. |
 | `allowHumanInteraction` | `boolean` | Whether the agents may stop and ask a person a question. The run then waits in `HumanInteractionRequired` until it is answered. When false, the run never asks. |
+| `allowAgentAbort` | `boolean` | Whether the pipeline's agents may end the run when they find the whole task cannot be done: it is impossible, contradicts itself, or needs access they do not have. The run then ends in `Error` with `failureReason``AgentAborted` and the agent's reason in `failureDetails`, instead of the agent faking the work. Off by default. An agent's own `allowAgentAbort` overrides it, which is how to give it to the agents that do the work and not to the ones that review it. Once the run has pushed work, no agent can end it: one that finds its part impossible says so in its result instead. |
 | `allowWebTools` | `boolean` | Whether the pipeline's agents get Maitento's web search and fetch tools. Off by default. An agent's `allowWebTools`, and a run's, override it. The coding tools' own web access is always off. |
 | `onErrorHook` | `string \| null` | The name of a hook to run when the run hits an infrastructure error, such as a failed clone or push. It receives the event type, the error and the attempt number, and returns JSON with a `decision`: `"retry"`, `"skip"`, or `"fail"` with a `reason`. |
 | `version` | `integer` | The version number, from 1. Every change to a definition adds a new version with the next number. |
@@ -69,7 +70,8 @@ Every field is present in a response; empty ones are `null`.
       "systemPromptMode": "Additional",
       "externalOperationsMcp": [],
       "externalOperationsOpenApi": [],
-      "allowWebTools": false
+      "allowWebTools": false,
+      "allowAgentAbort": false
     }
   ],
   "phases": [
@@ -170,6 +172,7 @@ Every field is present in a response; empty ones are `null`.
   "reviewGateMediumMax": 0,
   "includeEnvironmentInfo": false,
   "allowHumanInteraction": false,
+  "allowAgentAbort": false,
   "allowWebTools": false,
   "onErrorHook": "...",
   "version": 0,

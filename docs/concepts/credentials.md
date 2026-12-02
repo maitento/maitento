@@ -409,6 +409,7 @@ last failure and the last test.
 |---|---|
 | `api:credentials:no-usable-credential` | No entry of the run's stack is for this provider and allows this model, or every one is switched off. Add a credential that serves the model, or change the entries' rules. |
 | `api:credentials:all-failed` | Every credential that could serve the call failed. |
+| `api:credentials:rate-limited` | Every credential that could serve the call failed, and the last key tried was not refused: it was rate-limited, or the provider was overloaded. Try the run again later. A spent quota is `api:credentials:all-failed`. |
 
 The run's failure details name the stack and the model.
 

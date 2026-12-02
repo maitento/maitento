@@ -285,6 +285,8 @@ A run never quietly falls back to another stack when the one it names is missing
   provider. The agent uses a DeepSeek model, so the credential's `provider` must be `DeepSeek`.
 - **`api:credentials:all-failed`**: DeepSeek refused the key. Check `CUSTOMER_DEEPSEEK_API_KEY`, or test the
   credential: `mt credential-test "acme DeepSeek"`.
+- **`api:credentials:rate-limited`**: DeepSeek didn't refuse the key; it was rate-limiting the call or was overloaded.
+  Run the script again in a minute.
 - **A 403**: adding credentials needs a tenant admin's API key.
 - **`No namespace`**, **`Project folder not found: ../maitento`**: see [tutorial 1](01-hello-agent.md#if-it-didnt-work).
 

@@ -138,7 +138,7 @@ A time series of one metric, bucketed and optionally grouped.
 | `startedBy` | `string[]` |  | What started the runs: `User`, `Automation` or `Parent`. |
 | `triggerId` | `string[]` |  | Ids of the users or automations that started the runs. |
 | `rootDefinitionId` | `string[]` |  | Definition ids of the runs at the top of the tree: everything an app (or any top-level run) caused, the runs it started included. |
-| `metric` | `string` |  | The measure: `tokens` (default), `input`, `output`, `cacheRead`, `cacheWrite`, `reasoning`, `runtime`, `execution`, `runs`, `steps`, `stepRuntime`, `toolCalls`, `webSearches`, `webPages`, `webDownloads`, `imageDescriptions`, `webCredits` or `webBytes`. |
+| `metric` | `string` |  | The measure: `tokens` (default), `input`, `output`, `cacheRead`, `cacheWrite`, `reasoning`, `runtime`, `execution`, `runs`, `steps`, `stepRuntime`, `toolCalls`, `webSearches`, `webPages`, `webDownloads`, `imageDescriptions`, `imageGenerations`, `webCredits` or `webBytes`. |
 | `bucket` | `string` |  | The bucket size: `hour`, `day` or `week`. Omitted: chosen from the range's length. |
 | `groupBy` | `string` |  | A dimension to split the series by (any `groupBy` a breakdown takes), or `tokenType` with `metric=tokens`. Omitted: one total series. |
 | `top` | `integer` |  | How many of the largest groups get a series of their own: 1 to 10 (clamped), default 5. The rest form one "other" series. |

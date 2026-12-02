@@ -28,6 +28,7 @@ An AI coding agent in a code pipeline: the engine (coding tool) and model it run
 | `externalOperationsMcp` | [`McpExternalOperationBindingInput`](mcp-external-operation-binding.md#in-a-request)`[] \| null` |  | MCP tools this agent may use, in addition to the pipeline's own. |
 | `externalOperationsOpenApi` | [`OpenApiExternalOperationBindingInput`](open-api-external-operation-binding.md#in-a-request)`[] \| null` |  | OpenAPI tools this agent may use, in addition to the pipeline's own. |
 | `allowWebTools` | `boolean \| null` |  | Whether this agent gets Maitento's web tools, overriding the pipeline's `allowWebTools`. Null: as the pipeline says. |
+| `allowAgentAbort` | `boolean \| null` |  | Whether this agent may end the run when the whole task cannot be done, overriding the pipeline's `allowAgentAbort`. Null: as the pipeline says. Give it to the agents that do the work (developers), not to ones that review or summarise it after it is pushed. Once the run has pushed work, no agent can end it. |
 
 ```json
 {
@@ -72,7 +73,8 @@ An AI coding agent in a code pipeline: the engine (coding tool) and model it run
       "isTerminal": false
     }
   ],
-  "allowWebTools": false
+  "allowWebTools": false,
+  "allowAgentAbort": false
 }
 ```
 
@@ -93,6 +95,7 @@ Every field is present in a response; empty ones are `null`.
 | `externalOperationsMcp` | [`McpExternalOperationBinding`](mcp-external-operation-binding.md)`[] \| null` | MCP tools this agent may use, in addition to the pipeline's own. |
 | `externalOperationsOpenApi` | [`OpenApiExternalOperationBinding`](open-api-external-operation-binding.md)`[] \| null` | OpenAPI tools this agent may use, in addition to the pipeline's own. |
 | `allowWebTools` | `boolean \| null` | Whether this agent gets Maitento's web tools, overriding the pipeline's `allowWebTools`. Null: as the pipeline says. |
+| `allowAgentAbort` | `boolean \| null` | Whether this agent may end the run when the whole task cannot be done, overriding the pipeline's `allowAgentAbort`. Null: as the pipeline says. Give it to the agents that do the work (developers), not to ones that review or summarise it after it is pushed. Once the run has pushed work, no agent can end it. |
 
 ```json
 {
@@ -137,7 +140,8 @@ Every field is present in a response; empty ones are `null`.
       "isTerminal": false
     }
   ],
-  "allowWebTools": false
+  "allowWebTools": false,
+  "allowAgentAbort": false
 }
 ```
 

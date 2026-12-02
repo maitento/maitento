@@ -2,8 +2,30 @@
 
 All notable changes to the `maitento` Python package. Versions are shared with the other Maitento SDKs (`YY.M.N`).
 
-## 26.11.2 (2026-11-19)
+## Unreleased
 
+- An interaction run whose model keys all failed, the last one tried not refused but rate-limited or the provider
+  overloaded, now ends its failure details with `[api:model-keys:rate-limited]` (or `[api:credentials:rate-limited]` on
+  a credential stack) instead of `all-failed`: try the run again later. A spent quota stays `all-failed`.
+- Usage figures count a code pipeline's cached input once: `input` (`UsageTokenTotals`, `ProcessTokenTotals`, usage
+  run lines) is now fresh input for every engine. Steps on the Codex CLI (and DeepSeek and GLM, which run on it), the
+  Gemini CLI and qwen-code used to show their cached tokens in `input` as well as in `cache_read`.
+- Usage figures count what a code pipeline's coding tool reports apart from its input and output: `output`
+  (`UsageTokenTotals`, `ProcessTokenTotals`, usage run lines and the Overview series' `ProcessTokenPoint.output`) now
+  includes the thoughts the Gemini CLI reports apart from its output, and `input` the tool-use prompt tokens
+  (`tool`) the Gemini CLI and qwen-code report apart from input; no figure counted either before. Each step's thinking
+  is read from its tool's own total first, so the Codex CLI's and qwen-code's thinking, which is inside their output,
+  is never added again and their figures do not change.
+- Behaviour change: an app's `ImageGenerate` no longer falls back to Maitento's own OpenAI key on its own. It does
+  so only when the app run was started with `allow_maitento_fallback`; with it unset, a call with no OpenAI key of the
+  run's or the tenant's fails with `[api:model-keys:none-for-provider]` (and one whose keys all fail, with
+  `[api:model-keys:all-failed]`).
+- An app’s image generations are usage: `WebUsageKind.IMAGE_GENERATION` records (with `image_count` and
+  `credential_kind`, a `WebUsageCredentialKind` of `Platform`, `Tenant` or `Run`) and the `imageGenerations` usage
+  metric and `image_generations` total.
+- Code pipelines and their agents have `allow_agent_abort` (off by default; an agent's own setting overrides the
+  pipeline's): an agent allowed to may end a run whose work can't be done, until the run first pushes work. The run
+  then fails with `failure_reason` `"AgentAborted"` and the agent's reason in `failure_details`.
 - A 429 has its own retry budget, `max_rate_limit_retries` (default 6): an idempotent call waits out `Retry-After`, or
   without one 1 s doubling to 32 s, over a minute in all, so an edge's one-minute rate-limit block no longer fails it.
   Network errors and 502/503/504 keep `max_retries`.

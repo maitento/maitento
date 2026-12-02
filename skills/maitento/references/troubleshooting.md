@@ -44,6 +44,7 @@ Nothing is created and nothing is spent.
 | `[api:model-keys:none-for-provider]` | no model key for the agent's provider | add one in the portal (Settings, Model keys), or change `model` to a provider you have a key for |
 | `[api:model-keys:all-failed]` | every key for the provider failed: authentication, quota or endpoint | check the key with the provider and replace it |
 | `[api:credentials:all-failed]`, `[api:credentials:no-usable-credential]` | the run's credential stack can't serve the model | test the credential; add one that serves the model |
+| `[api:model-keys:rate-limited]`, `[api:credentials:rate-limited]` | every key failed; the last one tried was not refused but rate-limited, or the provider was overloaded | run it again later |
 | `Unable to parse JSON result` | three answers in a row didn't match `schema.solution` | simplify the schema; allow `null` for what may be missing; describe fields |
 | `Interaction timed out` | `duration.max` ran out | raise it, or give the work less to do |
 | `<Call> failed: …` | a system call in an app failed | read the reason; e.g. an interaction name that isn't in the namespace |

@@ -1,4 +1,4 @@
-#:package Maitento.Sdk@26.11.2
+#:package Maitento.Sdk@26.10.0
 
 using Maitento.Entities.AutomatedActions;
 using Maitento.Entities.AutomatedActions.ProcessStartConfigs;

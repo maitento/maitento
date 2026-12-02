@@ -34,8 +34,10 @@ string ImageGenerate(string model, string prompt, guid partitionId, string aspec
 
 **Returns** `string`: The id of the new file in the knowledge base.
 
-The image is drawn on the tenant's OpenAI model keys, tried in priority order; an app run started with its own credentials uses only those. When none of them produces an image, Maitento's own key is used, unless the tenant forbids Maitento's keys: then the call fails with `[api:model-keys:none-for-provider]` or `[api:model-keys:all-failed]`.
+The image is drawn on the OpenAI credentials the app run was started with, then on the tenant's OpenAI model keys, each in priority order; an app run on a credential stack uses only that stack's keys. A key that cannot serve the call — refused (HTTP 401 or 403), rate-limited (429), failing (5xx), unreachable or timing out — passes it to the next one. When the provider refuses the prompt (any other 4xx) or answers without an image, the call ends there, because another key would only repeat it. Maitento's own key is used only when no key produced the image and the app run allows it (`allowMaitentoFallback`), its fallback policy does not limit Maitento's key to Foundry accounts, and the tenant does not forbid Maitento's keys. Otherwise, or when Maitento's own key fails too, the call fails with `[api:model-keys:none-for-provider]` or `[api:model-keys:all-failed]`.
+
+Every image the call draws counts as the app run's usage, whichever key drew it: a web usage record of kind `ImageGeneration` on the run (the model, the image count, the tokens when the provider reports them, and whose key served it: `Platform`, `Tenant` or `Run`), and the `imageGenerations` usage metric. Maitento does not charge for it. A call that draws nothing records nothing.
 
 The file is named `wf-<app run id>-img-<file id>.png`. Like any image in a knowledge base, it is then described in words, in the background, so it can be searched.
 
-Fails with "Invalid aspect ratio: '…'", "Model '…' not found", "Model '…' is not for image generation", and "AI model failed to generate image for unknown reason" when the provider refuses or fails.
+Fails with "Partition '…' not found" when the knowledge base is not one of the tenant's, "Invalid aspect ratio: '…'", "Model '…' not found", "Model '…' is not for image generation", and "AI model failed to generate image for unknown reason" when the provider refuses the prompt or answers without an image.

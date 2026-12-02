@@ -5519,6 +5519,13 @@
           "responseType": "boolean | null",
           "requestType": "boolean | null",
           "description": "Whether this agent gets Maitento's web tools, overriding the pipeline's `allowWebTools`. Null: as the pipeline says."
+        },
+        {
+          "name": "allowAgentAbort",
+          "clrName": "AllowAgentAbort",
+          "responseType": "boolean | null",
+          "requestType": "boolean | null",
+          "description": "Whether this agent may end the run when the whole task cannot be done, overriding the pipeline's `allowAgentAbort`. Null: as the pipeline says. Give it to the agents that do the work (developers), not to ones that review or summarise it after it is pushed. Once the run has pushed work, no agent can end it."
         }
       ]
     },
@@ -5905,6 +5912,12 @@
           "clrName": "AllowHumanInteraction",
           "requestType": "boolean",
           "description": "Whether the agents may stop and ask a person a question. The run then waits in `HumanInteractionRequired` until it is answered."
+        },
+        {
+          "name": "allowAgentAbort",
+          "clrName": "AllowAgentAbort",
+          "requestType": "boolean",
+          "description": "Whether an agent may end the run when it finds the work cannot be done. The run then ends in `Error` with `failureReason``AgentAborted` and the agent's reason in `failureDetails`. Only until the run first pushes work. Off by default; an agent's own `allowAgentAbort` overrides it."
         },
         {
           "name": "allowWebTools",
@@ -6305,13 +6318,13 @@
           "name": "question",
           "clrName": "Question",
           "responseType": "string",
-          "description": "The agent's question."
+          "description": "The agent's question. A file in the run's repositories is named by its path inside the repository (prefixed with the repository's name, from its URL, when the run works on several), never by where the run keeps it or the folder name it checked the repository out under."
         },
         {
           "name": "context",
           "clrName": "Context",
           "responseType": "string | null",
-          "description": "Background the agent gave to help answer the question."
+          "description": "Background the agent gave to help answer the question. Paths are written as in `question`."
         },
         {
           "name": "dateRequested",
@@ -6356,7 +6369,7 @@
           "name": "answer",
           "clrName": "Answer",
           "responseType": "string",
-          "description": "The suggested answer."
+          "description": "The suggested answer. Paths are written as in the question: a file by its path inside the repository, never by where the run keeps it."
         },
         {
           "name": "isRecommended",
@@ -6766,7 +6779,7 @@
           "name": "failureReason",
           "clrName": "FailureReason",
           "responseType": "string | null",
-          "description": "The kind of failure, when the run failed because of its coding tool or model provider: `\"Auth\"` (a key or sign-in was rejected), `\"RateLimit\"`, `\"Quota\"` (a usage limit is used up), `\"Transient\"` (a temporary provider error), `\"Terminal\"` (an error retrying won't fix), `\"EndpointModelNotFound\"` (no credential's endpoint serves the model) or `\"Endpoint\"` (an endpoint answered \"not found\"). Null when the run hasn't failed, or failed some other way (a git push, for example): check `status` to tell which."
+          "description": "The kind of failure, when Maitento can tell. When the run failed because of its coding tool or model provider: `\"Auth\"` (a key or sign-in was rejected), `\"RateLimit\"`, `\"Quota\"` (a usage limit is used up), `\"Transient\"` (a temporary provider error), `\"Terminal\"` (an error retrying won't fix), `\"EndpointModelNotFound\"` (no credential's endpoint serves the model) or `\"Endpoint\"` (an endpoint answered \"not found\"). `\"AgentAborted\"` when an agent ended the run because the work cannot be done (the pipeline's `allowAgentAbort`); its reason is in `failureDetails`. Null when the run hasn't failed, or failed some other way (a git push, for example): check `status` to tell which."
         },
         {
           "name": "inputs",
@@ -8106,7 +8119,7 @@
           "name": "failureReason",
           "clrName": "FailureReason",
           "responseType": "string | null",
-          "description": "What kind of failure it was, when Maitento could tell: `Auth`, `RateLimit`, `Quota`, `Transient`, `Terminal`, `EndpointModelNotFound` or `Endpoint`. Null means \"not classified\", not \"did not fail\": read `status` for that."
+          "description": "What kind of failure it was, when Maitento could tell: `Auth`, `RateLimit`, `Quota`, `Transient`, `Terminal`, `EndpointModelNotFound`, `Endpoint`, or `AgentAborted` (an agent ended the run because the work cannot be done). Null means \"not classified\", not \"did not fail\": read `status` for that."
         },
         {
           "name": "failureDetails",
@@ -8917,6 +8930,12 @@
           "description": "Whether the agents may stop and ask a person a question. The run then waits in `HumanInteractionRequired` until it is answered."
         },
         {
+          "name": "allowAgentAbort",
+          "clrName": "AllowAgentAbort",
+          "requestType": "boolean",
+          "description": "Whether an agent may end the run when it finds the work cannot be done. The run then ends in `Error` with `failureReason``AgentAborted` and the agent's reason in `failureDetails`. Only until the run first pushes work. Off by default; an agent's own `allowAgentAbort` overrides it."
+        },
+        {
           "name": "allowWebTools",
           "clrName": "AllowWebTools",
           "requestType": "boolean",
@@ -9134,6 +9153,12 @@
           "clrName": "AllowHumanInteraction",
           "responseType": "boolean",
           "description": "Whether the agents may stop and ask a person a question. The run then waits in `HumanInteractionRequired` until it is answered. When false, the run never asks."
+        },
+        {
+          "name": "allowAgentAbort",
+          "clrName": "AllowAgentAbort",
+          "responseType": "boolean",
+          "description": "Whether the pipeline's agents may end the run when they find the whole task cannot be done: it is impossible, contradicts itself, or needs access they do not have. The run then ends in `Error` with `failureReason``AgentAborted` and the agent's reason in `failureDetails`, instead of the agent faking the work. Off by default. An agent's own `allowAgentAbort` overrides it, which is how to give it to the agents that do the work and not to the ones that review it. Once the run has pushed work, no agent can end it: one that finds its part impossible says so in its result instead."
         },
         {
           "name": "allowWebTools",
@@ -21736,13 +21761,13 @@
           "name": "input",
           "clrName": "Input",
           "responseType": "integer",
-          "description": "Fresh (non-cached) input tokens."
+          "description": "Fresh (non-cached) input tokens, the tool-use prompt tokens a code pipeline's coding tool records apart included."
         },
         {
           "name": "output",
           "clrName": "Output",
           "responseType": "integer",
-          "description": "Output tokens."
+          "description": "Output tokens, with the thinking a code pipeline's coding tool recorded apart from them (the Gemini CLI)."
         },
         {
           "name": "cacheRead",
@@ -21775,13 +21800,13 @@
           "name": "input",
           "clrName": "Input",
           "responseType": "integer",
-          "description": "Fresh (non-cached) input tokens: type `input`."
+          "description": "Fresh (non-cached) input tokens: type `input`, less the cached part a code pipeline's coding tool counted inside it (see `CodeEngineTokenAccounting`), plus type `tool`: the tool-use prompt tokens the Gemini CLI and qwen-code record apart."
         },
         {
           "name": "output",
           "clrName": "Output",
           "responseType": "integer",
-          "description": "Output tokens: type `output`."
+          "description": "Output tokens: type `output`, plus the thinking a code pipeline's coding tool recorded apart from it (the Gemini CLI; see `CodeEngineTokenAccounting`)."
         },
         {
           "name": "cacheRead",
@@ -25767,7 +25792,7 @@
           "name": "metric",
           "clrName": "Metric",
           "requestType": "string | null",
-          "description": "The measure: `tokens` (default), `input`, `output`, `cacheRead`, `cacheWrite`, `reasoning`, `runtime`, `execution`, `runs`, `steps`, `stepRuntime`, `toolCalls`, `webSearches`, `webPages`, `webDownloads`, `imageDescriptions`, `webCredits` or `webBytes`."
+          "description": "The measure: `tokens` (default), `input`, `output`, `cacheRead`, `cacheWrite`, `reasoning`, `runtime`, `execution`, `runs`, `steps`, `stepRuntime`, `toolCalls`, `webSearches`, `webPages`, `webDownloads`, `imageDescriptions`, `imageGenerations`, `webCredits` or `webBytes`."
         },
         {
           "name": "bucket",
@@ -25986,13 +26011,13 @@
           "name": "input",
           "clrName": "Input",
           "responseType": "integer",
-          "description": "Input tokens, as the provider reported them."
+          "description": "Fresh (non-cached) input tokens. A coding tool that reports its input including the cached part (the Codex CLI, which DeepSeek and GLM pipelines also run on, the Gemini CLI and qwen-code) has that part counted once, under `UsageTokenTotals.CacheRead`. The tool-use prompt tokens the Gemini CLI and qwen-code record apart count here too."
         },
         {
           "name": "output",
           "clrName": "Output",
           "responseType": "integer",
-          "description": "Output tokens the model wrote, reasoning included."
+          "description": "Output tokens the model wrote, reasoning included. A coding tool that reports its thinking apart from its output (the Gemini CLI) has that thinking counted here."
         },
         {
           "name": "cacheRead",
@@ -26093,6 +26118,12 @@
           "clrName": "ImageDescriptions",
           "responseType": "integer",
           "description": "Images agents' web tools had described."
+        },
+        {
+          "name": "imageGenerations",
+          "clrName": "ImageGenerations",
+          "responseType": "integer",
+          "description": "Images apps generated, on whichever key served them."
         },
         {
           "name": "webCredits",
@@ -27005,6 +27036,27 @@
       ]
     },
     {
+      "name": "WebUsageCredentialKind",
+      "kind": "enum",
+      "clrType": "Maitento.Entities.WebAccess.WebUsageCredentialKind",
+      "response": true,
+      "description": "Whose key served a model call recorded as web usage (`WebUsageRecord.CredentialKind`).",
+      "values": [
+        {
+          "name": "Platform",
+          "description": "Maitento's own key."
+        },
+        {
+          "name": "Tenant",
+          "description": "One of the tenant's model keys."
+        },
+        {
+          "name": "Run",
+          "description": "A key the run was started with, or one from the credential stack it runs on."
+        }
+      ]
+    },
+    {
       "name": "WebUsageKind",
       "kind": "enum",
       "clrType": "Maitento.Entities.WebAccess.WebUsageKind",
@@ -27026,6 +27078,10 @@
         {
           "name": "ImageDescription",
           "description": "One downloaded image described by the image-describing model."
+        },
+        {
+          "name": "ImageGeneration",
+          "description": "One call an app made to generate images (`ImageGenerate`), on whichever key served it. Recorded so the call shows in usage; never charged by Maitento."
         }
       ]
     },
@@ -27034,7 +27090,7 @@
       "kind": "object",
       "clrType": "Maitento.Entities.WebAccess.WebUsageRecord",
       "response": true,
-      "description": "One metered call an agent's web tools made: a page of search results, a page read, a direct download, or an image description. Recorded once, when the call succeeds; failed attempts are not charged and are not recorded. These calls also count towards a run's usage.",
+      "description": "One metered call an agent's web tools made — a page of search results, a page read, a direct download, or an image description — or one image generation an app made. Recorded once, when the call succeeds; failed attempts are not charged and are not recorded. These calls also count towards a run's usage.",
       "properties": [
         {
           "name": "kind",
@@ -27052,7 +27108,7 @@
           "name": "processId",
           "clrName": "ProcessId",
           "responseType": "uuid",
-          "description": "The run (an interaction or code pipeline run) whose agent made the call."
+          "description": "The run (an interaction, code pipeline or app run) that made the call."
         },
         {
           "name": "agentName",
@@ -27088,7 +27144,7 @@
           "name": "bytes",
           "clrName": "Bytes",
           "responseType": "integer",
-          "description": "Bytes received (downloads and pages), or the image's size (descriptions)."
+          "description": "Bytes received (downloads and pages), or the image's size (descriptions and generations)."
         },
         {
           "name": "host",
@@ -27124,19 +27180,31 @@
           "name": "model",
           "clrName": "Model",
           "responseType": "string | null",
-          "description": "Image descriptions: the model that described the image."
+          "description": "Image descriptions and generations: the model that described or drew the image."
         },
         {
           "name": "inputTokens",
           "clrName": "InputTokens",
           "responseType": "integer",
-          "description": "Image descriptions: the input tokens the model used. 0 for other calls."
+          "description": "Image descriptions and generations: the input tokens the model used, when the provider reported them. 0 otherwise."
         },
         {
           "name": "outputTokens",
           "clrName": "OutputTokens",
           "responseType": "integer",
-          "description": "Image descriptions: the output tokens the model used. 0 for other calls."
+          "description": "Image descriptions and generations: the output tokens the model used, when the provider reported them. 0 otherwise."
+        },
+        {
+          "name": "imageCount",
+          "clrName": "ImageCount",
+          "responseType": "integer | null",
+          "description": "Image generations: how many images the call produced. Null for other calls."
+        },
+        {
+          "name": "credentialKind",
+          "clrName": "CredentialKind",
+          "responseType": "WebUsageCredentialKind | null",
+          "description": "Image generations: whose key served the call — Maitento's own (`Platform`), one of the tenant's model keys (`Tenant`), or one the run was started with or runs on (`Run`). Null for other calls."
         },
         {
           "name": "date",

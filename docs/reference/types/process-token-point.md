@@ -20,8 +20,8 @@ Every field is present in a response; empty ones are `null`.
 | Field | Type | Description |
 |---|---|---|
 | `hourStart` | `datetime` | UTC start of the hour. |
-| `input` | `integer` | Fresh (non-cached) input tokens. |
-| `output` | `integer` | Output tokens. |
+| `input` | `integer` | Fresh (non-cached) input tokens, the tool-use prompt tokens a code pipeline's coding tool records apart included. |
+| `output` | `integer` | Output tokens, with the thinking a code pipeline's coding tool recorded apart from them (the Gemini CLI). |
 | `cacheRead` | `integer` | Input tokens served from the provider's cache. |
 | `cacheWrite` | `integer` | Input tokens written to the provider's cache. |
 | `reasoning` | `integer` | Reasoning tokens (part of output, on providers that report them). |

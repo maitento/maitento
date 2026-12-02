@@ -22,7 +22,7 @@ Every field is present in a response; empty ones are `null`.
 | `id` | `uuid` | The run's id. |
 | `tenantId` | `uuid` | The run's tenant. |
 | `status` | [`CodePipelineProcessStatus`](code-pipeline-process-status.md) | The run's status. |
-| `failureReason` | `string \| null` | What kind of failure it was, when Maitento could tell: `Auth`, `RateLimit`, `Quota`, `Transient`, `Terminal`, `EndpointModelNotFound` or `Endpoint`. Null means "not classified", not "did not fail": read `status` for that. |
+| `failureReason` | `string \| null` | What kind of failure it was, when Maitento could tell: `Auth`, `RateLimit`, `Quota`, `Transient`, `Terminal`, `EndpointModelNotFound`, `Endpoint`, or `AgentAborted` (an agent ended the run because the work cannot be done). Null means "not classified", not "did not fail": read `status` for that. |
 | `failureDetails` | `string \| null` | What went wrong, when the run failed. |
 | `dateUpdated` | `datetime` | When the run last changed, in UTC. |
 | `dateEnded` | `datetime \| null` | When the run ended, in UTC; null while it is live. |

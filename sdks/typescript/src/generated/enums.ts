@@ -1684,6 +1684,22 @@ export const WebProxyTier = {
 export type WebProxyTier = (typeof WebProxyTier)[keyof typeof WebProxyTier] | (string & {});
 
 /**
+ * Whose key served a model call recorded as web usage (`WebUsageRecord.CredentialKind`).
+ *
+ * Serialized as the member name. Unknown values from a newer server are passed through as plain strings.
+ */
+export const WebUsageCredentialKind = {
+  /** Maitento's own key. */
+  Platform: "Platform",
+  /** One of the tenant's model keys. */
+  Tenant: "Tenant",
+  /** A key the run was started with, or one from the credential stack it runs on. */
+  Run: "Run",
+} as const;
+/** Whose key served a model call recorded as web usage (`WebUsageRecord.CredentialKind`). */
+export type WebUsageCredentialKind = (typeof WebUsageCredentialKind)[keyof typeof WebUsageCredentialKind] | (string & {});
+
+/**
  * What one metered web call (`WebUsageRecord`) paid for.
  *
  * Serialized as the member name. Unknown values from a newer server are passed through as plain strings.
@@ -1697,6 +1713,8 @@ export const WebUsageKind = {
   Download: "Download",
   /** One downloaded image described by the image-describing model. */
   ImageDescription: "ImageDescription",
+  /** One call an app made to generate images (`ImageGenerate`), on whichever key served it. Recorded so the call shows in usage; never charged by Maitento. */
+  ImageGeneration: "ImageGeneration",
 } as const;
 /** What one metered web call (`WebUsageRecord`) paid for. */
 export type WebUsageKind = (typeof WebUsageKind)[keyof typeof WebUsageKind] | (string & {});

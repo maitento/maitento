@@ -19,8 +19,8 @@ Every field is present in a response; empty ones are `null`.
 
 | Field | Type | Description |
 |---|---|---|
-| `input` | `integer` | Input tokens, as the provider reported them. |
-| `output` | `integer` | Output tokens the model wrote, reasoning included. |
+| `input` | `integer` | Fresh (non-cached) input tokens. A coding tool that reports its input including the cached part (the Codex CLI, which DeepSeek and GLM pipelines also run on, the Gemini CLI and qwen-code) has that part counted once, under `UsageTokenTotals.CacheRead`. The tool-use prompt tokens the Gemini CLI and qwen-code record apart count here too. |
+| `output` | `integer` | Output tokens the model wrote, reasoning included. A coding tool that reports its thinking apart from its output (the Gemini CLI) has that thinking counted here. |
 | `cacheRead` | `integer` | Input tokens read from the provider's prompt cache. |
 | `cacheWrite` | `integer` | Input tokens written to the provider's prompt cache. |
 | `reasoning` | `integer` | Reasoning tokens: part of `output`, for the providers that report them. |

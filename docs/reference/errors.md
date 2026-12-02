@@ -11,7 +11,7 @@ sidebar:
 # Error codes
 
 When Maitento refuses a request, it says why with a stable code such as `api:billing:out-of-credit`. This page
-lists every one, in 24 areas: 228 codes, and 4 more that are built from a value, such
+lists every one, in 24 areas: 230 codes, and 4 more that are built from a value, such
 as `api:<kind>:delete:in-use`. It is generated from Maitento's code, so it lists what the API sends.
 
 Branch on the HTTP status and the code, never on the message: messages are English for developers and logs, and
@@ -71,7 +71,7 @@ one. Codes that only Maitento's own operators, or its own services, can receive 
 - [Plans and billing](#plans-and-billing): 23 codes
 - [Starting runs](#starting-runs): 16 codes
 - [Talking to a run](#talking-to-a-run): 4 codes
-- [Why a run failed](#why-a-run-failed): 4 codes
+- [Why a run failed](#why-a-run-failed): 6 codes
 - [Listing and keeping runs](#listing-and-keeping-runs): 11 codes
 - [Credentials](#credentials): 23 codes
 - [Credential tests](#credential-tests): 9 codes
@@ -177,8 +177,10 @@ A run that can't make a model call ends with status `Error`, and its failure det
 |---|---|---|---|
 | `api:credentials:all-failed` | In the run | Every credential that could serve the call failed. | Replace the key, then retry. Test the credential to see which key fails. |
 | `api:credentials:no-usable-credential` | In the run | No credential in the run's stack serves this model, or every one that does is switched off. | Add a credential that serves the model to the stack, or change the entries' rules. |
+| `api:credentials:rate-limited` | In the run | Every credential in an interaction's stack that could serve the call failed, and the last key tried was not refused: it was rate-limited, or the provider was overloaded, and still was after the retries. The same call can work later. A spent quota or balance is `api:credentials:all-failed` instead. Carried at the end of a run's failure text, in brackets. | Try the run again later: the last key tried was rate-limited, or the provider was overloaded, rather than refused. |
 | `api:model-keys:all-failed` | In the run | Every key a model call could use for the provider failed (authentication, quota or endpoint), and the platform's key is not allowed. Carried at the end of a run's failure text, in brackets. | Check the key with the provider, and replace it. |
 | `api:model-keys:none-for-provider` | In the run | A model call had no key to run on: none supplied with the run, none of the tenant's for the provider, and the platform's key not allowed. Carried at the end of a run's failure text, in brackets. | Add a model key for the provider, or give the run a credential stack. |
+| `api:model-keys:rate-limited` | In the run | Every key an interaction's model call could use for the provider failed, and the last key tried was not refused: it was rate-limited, or the provider was overloaded, and still was after the retries. The same call can work later. A spent quota or balance is `api:model-keys:all-failed` instead, and so is any failure of an app's image generation. Carried at the end of a run's failure text, in brackets. | Try the run again later: the last key tried was rate-limited, or the provider was overloaded, rather than refused. |
 
 ## Listing and keeping runs
 

@@ -10,7 +10,7 @@ sidebar:
 
 # Types
 
-Every type the API sends and receives: 519 in all. Each page lists its fields (or values), shows an
+Every type the API sends and receives: 520 in all. Each page lists its fields (or values), shows an
 example, and links to the calls and types that use it.
 
 | Type | Kind | Description |
@@ -532,5 +532,6 @@ example, and links to the calls and types that use it.
 | [`WebHookRegistrationUpdateRequest`](types/web-hook-registration-update-request.md) | object | Changes a web hook's URL, secret or headers. |
 | [`WebHookType`](types/web-hook-type.md) | enum | What a web hook reports on: each change to one kind of run, or to uploaded files. |
 | [`WebProxyTier`](types/web-proxy-tier.md) | enum | The scraping provider's proxy pools, cheapest first. |
+| [`WebUsageCredentialKind`](types/web-usage-credential-kind.md) | enum | Whose key served a model call recorded as web usage (`WebUsageRecord.CredentialKind`). |
 | [`WebUsageKind`](types/web-usage-kind.md) | enum | What one metered web call (`WebUsageRecord`) paid for. |
-| [`WebUsageRecord`](types/web-usage-record.md) | object | One metered call an agent's web tools made: a page of search results, a page read, a direct download, or an image description. |
+| [`WebUsageRecord`](types/web-usage-record.md) | object | One metered call an agent's web tools made — a page of search results, a page read, a direct download, or an image description — or one image generation an app made. |

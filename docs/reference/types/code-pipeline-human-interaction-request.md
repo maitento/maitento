@@ -20,8 +20,8 @@ Every field is present in a response; empty ones are `null`.
 | Field | Type | Description |
 |---|---|---|
 | `id` | `uuid` | The question's id. Pass it as `requestId` when you answer. |
-| `question` | `string` | The agent's question. |
-| `context` | `string \| null` | Background the agent gave to help answer the question. |
+| `question` | `string` | The agent's question. A file in the run's repositories is named by its path inside the repository (prefixed with the repository's name, from its URL, when the run works on several), never by where the run keeps it or the folder name it checked the repository out under. |
+| `context` | `string \| null` | Background the agent gave to help answer the question. Paths are written as in `question`. |
 | `dateRequested` | `datetime` | When the agent asked, in UTC. |
 | `suggestedAnswers` | [`CodePipelineHumanInteractionSuggestedAnswer`](code-pipeline-human-interaction-suggested-answer.md)`[] \| null` | Answers the agent suggests. You can pick one or write your own. |
 | `answer` | `string \| null` | The answer. Null until it is answered. |
