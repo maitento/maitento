@@ -380,8 +380,9 @@ A reason that asks for no change ("We don't refund damaged items") makes the age
   9's setup, which stores it.
 - **The agent says the order was already refunded, and asks nothing.** Your server still has an earlier refund in
   memory. Restart it.
-- **`Interaction is not in PendingApproval state`.** The run isn't waiting any more: it was already approved or
-  rejected, or it finished. Each approval can be answered once.
+- **`Interaction is not in PendingApproval state`**, or **`Tool call has already been approved or rejected`.** The run
+  isn't waiting any more: someone has already approved or rejected the call, or the run ended. Each approval can be
+  answered once, so a double click never makes the call twice.
 - **`Tool call approval ID does not match`.** The id you sent isn't the approval the run is waiting on, for example
   one from before a redraft. Read the run again, and use its `pendingApproval.id`.
 - **The tool result says `Error connecting to remote API`.** The approval worked, but your server or tunnel isn't
