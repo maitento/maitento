@@ -4564,7 +4564,7 @@ export interface CodePipelineStepDefinition {
   dependsOn: string[] | null;
   /** Whether the agent's code changes are committed when the step finishes. */
   isCommitable: boolean;
-  /** For a run with several repositories, the `name` of the one this step commits to. Null: the first repository. */
+  /** For a run with several repositories, the `name` of the one this step's agent starts in. Null: it starts in the directory that holds them all. Either way, what it changes in any of them is committed. */
   commitRepoName: string | null;
   /** Whether to ask the agent, after the step, for a structured summary of how it went (recorded as the step's `outputStructured`). */
   isStructuredOutput: boolean;
@@ -4630,7 +4630,7 @@ export interface CodePipelineStepDefinitionInput {
   dependsOn?: string[] | null;
   /** Whether the agent's code changes are committed when the step finishes. */
   isCommitable?: boolean;
-  /** For a run with several repositories, the `name` of the one this step commits to. Null: the first repository. */
+  /** For a run with several repositories, the `name` of the one this step's agent starts in. Null: it starts in the directory that holds them all. Either way, what it changes in any of them is committed. */
   commitRepoName?: string | null;
   /** Whether to ask the agent, after the step, for a structured summary of how it went (recorded as the step's `outputStructured`). */
   isStructuredOutput?: boolean;

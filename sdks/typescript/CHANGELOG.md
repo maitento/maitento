@@ -4,6 +4,9 @@ All notable changes to `@maitento/sdk`. Versions follow the shared Maitento SDK 
 
 ## Unreleased
 
+- Behaviour change: in a code pipeline run with several repositories, what a committable step changes in any of them now
+  counts as its commit (the run has a diff, whichever it was), and one that can't be pushed fails the step instead of
+  being passed over. A repository the run never changes no longer gets an empty `branchWork`.
 - An interaction run whose model keys all failed, the last one tried not refused but rate-limited or the provider
   overloaded, now ends its failure details with `[api:model-keys:rate-limited]` (or `[api:credentials:rate-limited]` on
   a credential stack) instead of `all-failed`: try the run again later. A spent quota stays `all-failed`.

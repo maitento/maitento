@@ -183,6 +183,8 @@ From an SDK: `mt.pipelines.run(name, { inputs, repos })`, then `mt.pipelineRuns.
 
 - Maitento creates `branchWork` from `branchSource`, and **every committable step that succeeds commits and pushes**
   to it straight away. Delete the branch before you try again.
+- With several repositories, each is a directory named after it, and a step's changes in any of them are committed and
+  pushed. One the run never changes gets no `branchWork`. A step's `commitRepoName` is where its agent starts.
 - `"isReadOnly": true` on a repository clones it for reading only: never committed, pushed or diffed.
 - A pipeline with a committable step needs a repository; one without can run with an empty `repos`.
 - Use a token that can only reach the repositories you list (a GitHub fine-grained token, a GitLab project token).

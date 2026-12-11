@@ -8410,7 +8410,7 @@
           "clrName": "CommitRepoName",
           "responseType": "string | null",
           "requestType": "string | null",
-          "description": "For a run with several repositories, the `name` of the one this step commits to. Null: the first repository."
+          "description": "For a run with several repositories, the `name` of the one this step's agent starts in. Null: it starts in the directory that holds them all. Either way, what it changes in any of them is committed."
         },
         {
           "name": "isStructuredOutput",

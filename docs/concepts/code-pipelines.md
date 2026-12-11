@@ -133,6 +133,12 @@ committable step that succeeds commits its work and pushes it** to `branchWork` 
 the run goes. When the run finishes, the work is on that branch, ready for a pull request: Maitento never opens one,
 or merges, for you.
 
+A run can have several repositories. Each is checked out in a directory named after it, and the agents can work across
+all of them: whatever a committable step changes, in any of them, is committed and pushed to that repository's own
+`branchWork`. One the run never changes is left alone, and gets no `branchWork`. If one of them can't be pushed, the
+step fails. To start a step's agent inside one repository, rather than in the directory that holds them all, name it in
+the step's `commitRepoName`.
+
 To give the agents code to read without letting a run change it, set `isReadOnly` to `true` on that repository. It is
 cloned like the others, but Maitento never commits, pushes or diffs it. Leave `isReadOnly` at its default, `false`, for
 the repositories the run should change.

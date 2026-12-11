@@ -7630,7 +7630,7 @@ class CodePipelineStepDefinition(_rt.WireModel):
     """Whether the agent's code changes are committed when the step finishes."""
 
     commit_repo_name: _t.Optional[str] = _p.Field(default=None, alias="commitRepoName")
-    """For a run with several repositories, the `name` of the one this step commits to. Null: the first repository."""
+    """For a run with several repositories, the `name` of the one this step's agent starts in. Null: it starts in the directory that holds them all. Either way, what it changes in any of them is committed."""
 
     is_structured_output: bool = _p.Field(alias="isStructuredOutput")
     """Whether to ask the agent, after the step, for a structured summary of how it went (recorded as the step's `outputStructured`)."""
@@ -7712,7 +7712,7 @@ class CodePipelineStepDefinitionInput(_rt.WireModel):
     """Whether the agent's code changes are committed when the step finishes."""
 
     commit_repo_name: _t.Optional[str] = _p.Field(default=None, alias="commitRepoName")
-    """For a run with several repositories, the `name` of the one this step commits to. Null: the first repository."""
+    """For a run with several repositories, the `name` of the one this step's agent starts in. Null: it starts in the directory that holds them all. Either way, what it changes in any of them is committed."""
 
     is_structured_output: _t.Optional[bool] = _p.Field(default=None, alias="isStructuredOutput")
     """Whether to ask the agent, after the step, for a structured summary of how it went (recorded as the step's `outputStructured`)."""

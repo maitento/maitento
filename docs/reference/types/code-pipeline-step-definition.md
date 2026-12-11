@@ -24,7 +24,7 @@ A step of a code pipeline phase: one prompt to one agent.
 | `prompt` | `string` |  | The step's prompt. It can use the same template syntax as interactions: `%%input:name%%` for a run input, `%%name%%` for a variable, `{{if}}` and `{{unless}}` blocks, and `@prompt(name)`, replaced with a prompt file when you deploy. |
 | `dependsOn` | `string[] \| null` |  | Other steps in the same phase that must finish before this one starts. One agent's steps always run in their listed order without it. |
 | `isCommitable` | `boolean` |  | Whether the agent's code changes are committed when the step finishes. |
-| `commitRepoName` | `string \| null` |  | For a run with several repositories, the `name` of the one this step commits to. Null: the first repository. |
+| `commitRepoName` | `string \| null` |  | For a run with several repositories, the `name` of the one this step's agent starts in. Null: it starts in the directory that holds them all. Either way, what it changes in any of them is committed. |
 | `isStructuredOutput` | `boolean` |  | Whether to ask the agent, after the step, for a structured summary of how it went (recorded as the step's `outputStructured`). |
 | `outputJsonSchema` | `string \| null` |  | A JSON schema the step's final result must match. Output that doesn't match is repaired where possible. |
 | `isOutputSchemaRequired` | `boolean` |  | Whether the step fails when its result can't be made to match `outputJsonSchema`. |
@@ -82,7 +82,7 @@ Every field is present in a response; empty ones are `null`.
 | `prompt` | `string` | The step's prompt. It can use the same template syntax as interactions: `%%input:name%%` for a run input, `%%name%%` for a variable, `{{if}}` and `{{unless}}` blocks, and `@prompt(name)`, replaced with a prompt file when you deploy. |
 | `dependsOn` | `string[] \| null` | Other steps in the same phase that must finish before this one starts. One agent's steps always run in their listed order without it. |
 | `isCommitable` | `boolean` | Whether the agent's code changes are committed when the step finishes. |
-| `commitRepoName` | `string \| null` | For a run with several repositories, the `name` of the one this step commits to. Null: the first repository. |
+| `commitRepoName` | `string \| null` | For a run with several repositories, the `name` of the one this step's agent starts in. Null: it starts in the directory that holds them all. Either way, what it changes in any of them is committed. |
 | `isStructuredOutput` | `boolean` | Whether to ask the agent, after the step, for a structured summary of how it went (recorded as the step's `outputStructured`). |
 | `outputJsonSchema` | `string \| null` | A JSON schema the step's final result must match. Output that doesn't match is repaired where possible. |
 | `isOutputSchemaRequired` | `boolean` | Whether the step fails when its result can't be made to match `outputJsonSchema`. |
