@@ -185,4 +185,5 @@ characters are kept; when there was more, `outputStandardFullLength` or `outputE
 - **The default user is signed in to `mt` as you**, or as whoever started the capsule, with the capsule's namespace
   already set. `mt` is on its `PATH`, so a script in the capsule can call Maitento without a key of its own: read a
   file system, run an interaction, start another capsule. The sign-in lasts as long as the capsule, and can do
-  anything you can. Run commands you don't trust, such as an agent's, as a user of their own, which isn't signed in.
+  almost anything you can: it can't invite people, or change what they can do. Run commands you don't trust, such as
+  an agent's, as a user of their own, which isn't signed in.

@@ -11,7 +11,7 @@ sidebar:
 # Error codes
 
 When Maitento refuses a request, it says why with a stable code such as `api:billing:out-of-credit`. This page
-lists every one, in 24 areas: 230 codes, and 4 more that are built from a value, such
+lists every one, in 25 areas: 231 codes, and 4 more that are built from a value, such
 as `api:<kind>:delete:in-use`. It is generated from Maitento's code, so it lists what the API sends.
 
 Branch on the HTTP status and the code, never on the message: messages are English for developers and logs, and
@@ -80,6 +80,7 @@ one. Codes that only Maitento's own operators, or its own services, can receive 
 - [Knowledge bases](#knowledge-bases): 22 codes
 - [Embedding tests](#embedding-tests): 9 codes
 - [Files](#files): 1 code
+- [Capsules](#capsules): 1 code
 - [Definitions and namespaces](#definitions-and-namespaces): 7 codes
 - [Tools and connectors](#tools-and-connectors): 2 codes
 - [Automations](#automations): 2 codes
@@ -333,6 +334,14 @@ Files in a knowledge base.
 | Code | Status | What it means | What to do |
 |---|---|---|---|
 | `api:files:update-conflict` | 400 · `file` | Something else changed the file while it was being updated. Nothing was changed. | Try again. |
+
+## Capsules
+
+What a [capsule](../concepts/capsules.md) may not do.
+
+| Code | Status | What it means | What to do |
+|---|---|---|---|
+| `api:capsules:key-not-allowed` | 403 | The key a capsule is signed in with can't do this, because an agent may be using it. It can't change people's access, invite people or see the tenant's invites. |  |
 
 ## Definitions and namespaces
 
